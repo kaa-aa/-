@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>맞춤 선택 과목 추천</title>
+  <style>
+    :root {
+      --bg-color: #FFF9F0;
+      --card-bg: #FFFFFF;
+      --primary: #FF8BA7;
+      --primary-hover: #FF6B8B;
+      --secondary: #FFD166;
+      --text-main: #2D2D2D;
+      --text-sub: #555555;
+      --border-radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', '맑은 고딕', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 30px;
+      box-shadow: 0 10px 25px rgba(255, 139, 167, 0.15);
+      border: 3px solid var(--secondary);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    p.subtitle {
+      font-size: 1.1rem;
+      text-align: center;
+      color: var(--text-sub);
+      margin-bottom: 25px;
+    }
+
+    /* 진로 버튼 목록 */
+    .career-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 15px;
+    }
+
+    .btn-career {
+      background-color: var(--bg-color);
+      border: 2px solid var(--secondary);
+      border-radius: 15px;
+      padding: 18px 10px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-career:hover {
+      background-color: var(--secondary);
+      transform: translateY(-3px);
+    }
+
+    .btn-career span.emoji {
+      font-size: 2.2rem;
+    }
+
+    /* 결과 화면 */
+    .result-section {
+      display: none;
+    }
+
+    .result-header {
+      text-align: center;
+      background-color: var(--bg-color);
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      border: 2px dashed var(--primary);
+    }
+
+    .result-header h2 {
+      font-size: 1.4rem;
+      color: var(--primary-hover);
+    }
+
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .subject-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--bg-color);
+      padding: 15px;
+      border-radius: 15px;
+      border-left: 5px solid var(--primary);
+    }
+
+    .subject-emoji {
+      font-size: 2.5rem;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    .subject-info h3 {
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .subject-info p {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      line-height: 1.4;
+    }
+
+    /* 안 맞는 유형 영역 */
+    .bad-type-box {
+      background-color: #FFF0F0;
+      border: 2px solid #FFD1D1;
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .bad-type-box h4 {
+      color: #D9534F;
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+    }
+
+    .bad-type-box p {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+    }
+
+    /* 다시 고르기 버튼 */
+    .btn-reset {
+      width: 100%;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div id="selection-screen">
+      <h1>🌸 나에게 맞는 선택 과목은?</h1>
+      <p class="subtitle">궁금한 진로 유형을 하나 선택해 보세요!</p>
+      
+      <div class="career-grid">
+        <button class="btn-career" onclick="showResult('engineering')">
+          <span class="emoji">💻</span>
+          공학·IT
+        </button>
+        <button class="btn-career" onclick="showResult('medical')">
+          <span class="emoji">🩺</span>
+          의학·보건
+        </button>
+        <button class="btn-career" onclick="showResult('business')">
+          <span class="emoji">📈</span>
+          경영·경제
+        </button>
+        <button class="btn-career" onclick="showResult('art')">
+          <span class="emoji">🎨</span>
+          예술·디자인
+        </button>
+        <button class="btn-career" onclick="showResult('humanities')">
+          <span class="emoji">📚</span>
+          인문·언어
+        </button>
+        <button class="btn-career" onclick="showResult('education')">
+          <span class="emoji">🏫</span>
+          교육·사범
+        </button>
+      </div>
+    </div>
+
+    <div id="result-screen" class="result-section">
+      <div class="result-header">
+        <h2 id="result-title">추천 결과</h2>
+      </div>
+
+      <div id="subject-container" class="subject-list">
+        </div>
+
+      <div class="bad-type-box">
+        <h4 id="bad-type-title">⚠️ 상대적으로 추천하지 않는 유형</h4>
+        <p id="bad-type-desc">이유 설명</p>
+      </div>
+
+      <button class="btn-reset" onclick="resetSelection()">🔄 다시 고르기</button>
+    </div>
+  </div>
+
+  <script>
+    // 진로별 추천 데이터
+    const data = {
+      engineering: {
+        title: "💻 공학·IT 계열 추천 과목",
+        badType: "🎨 순수 예술·수공예 전공",
+        badDesc: "논리적 문제 해결과 수학적 분석이 주를 이루는 분야이므로, 정답이 없고 감성 중심인 순수 예술 분야와는 학습 접근 방식이 다를 수 있습니다.",
+        subjects: [
+          { name: "물리학 I / II", emoji: "⚡", reason: "기계, 전자, 반도체 등 모든 공학의 기초가 되는 물리적 법칙과 원리를 깊이 있게 이해할 수 있습니다." },
+          { name: "미적분학", emoji: "📐", reason: "복잡한 공학 문제나 알고리즘을 수학적으로 모델링하고 계산하는 데 반드시 필요한 핵심 과목입니다." },
+          { name: "정보", emoji: "🖥️", reason: "프로그래밍 기초와 컴퓨터의 동작 원리를 배워 실전 코딩 및 문제 해결 능력을 키웁니다." },
+          { name: "기하", emoji: "🎲", reason: "3차원 공간 감각과 벡터 개념을 배워 로봇공학, 건축, 게임 그래픽스 등에 직접 활용할 수 있습니다." },
+          { name: "인공지능 기초", emoji: "🤖", reason: "최신 IT 트렌드인 AI의 기본 개념과 데이터 처리 원리를 체계적으로 경험해 볼 수 있습니다." }
+        ]
+      },
+      medical: {
+        title: "🩺 의학·보건 계열 추천 과목",
+        badType: "📈 금융·증권 투자 전공",
+        badDesc: "생명과 인체에 대한 세밀한 이해와 탐구가 핵심이므로, 시장의 흐름과 수익률을 분석하는 금융 전공과는 전공 연계성이 낮습니다.",
+        subjects: [
+          { name: "생명과학 I / II", emoji: "🧬", reason: "인체의 구조, 유전, 면역 체계 등 의료인이 갖춰야 할 기본적인 생명 현상 지식을 쌓아줍니다." },
+          { name: "화학 I / II", emoji: "🧪", reason: "약물의 작용 원리, 체내 화학 반응, 분자 구조를 이해하기 위한 필수 기초 학문입니다." },
+          { name: "확률과 통계", emoji: "📊", reason: "임상 시험 데이터 분석 및 보건 통계 자료를 해석할 수 있는 기초 능력을 함양합니다." },
+          { name: "생활과 윤리", emoji: "⚖️", reason: "생명 윤리, 환자의 권리 등 의료 현장에서 다루는 다양한 윤리적 문제와 가치관을 탐구합니다." },
+          { name: "심리학", emoji: "🧠", reason: "환자의 마음을 이해하고 원활하게 소통할 수 있는 정서적 역량과 상담 기초를 다집니다." }
+        ]
+      },
+      business: {
+        title: "📈 경영·경제 계열 추천 과목",
+        badType: "🔬 기초 자원 입자물리학",
+        badDesc: "사람, 조직, 자본의 흐름을 다루는 실용 학문이므로, 극미의 자연 법칙을 연구하는 기초 물리학과는 접점이 매우 적습니다.",
+        subjects: [
+          { name: "경제", emoji: "💵", reason: "시장 경제의 원리와 경제 주체들의 의사결정 과정을 파악하여 비즈니스 감각을 기릅니다." },
+          { name: "확률과 통계", emoji: "📊", reason: "마케팅 데이터 분석, 시장 조사, 위험 관리 등 실무 경영에서 필수적인 데이터 해석을 돕습니다." },
+          { name: "실용 수학", emoji: "🧮", reason: "수열과 금융, 이자 계산 등 실제 생활과 경제 활동에 적용되는 실용적 계산을 배웁니다." },
+          { name: "사회·문화", emoji: "🌐", reason: "소비자의 행동 변화와 사회 트렌드를 파악하여 새로운 비즈니스 기회를 발굴하는 안목을 줍니다." },
+          { name: "정치와 법", emoji: "⚖️", reason: "기업 활동을 둘러싼 상법, 계약 관계, 정부 규제 등 법적 환경을 이해하는 데 유용합니다." }
+        ]
+      },
+      art: {
+        title: "🎨 예술·디자인 계열 추천 과목",
+        badType: "⚙️ 기계·기계공학 전공",
+        badDesc: "직관적 감성과 창의적 표현이 중심인 분야로, 정밀한 치수 계산과 수식 중심의 기계공학 분야와는 결이 많이 다릅니다.",
+        subjects: [
+          { name: "미술 창작 / 미술 감상", emoji: "🖌️", reason: "다양한 실기 표현 기법을 익히고 미술사 및 작품 분석을 통해 시각적 창의성을 다집니다." },
+          { name: "세계지리 / 세계사", emoji: "🌍", reason: "다양한 문화권의 역사와 양식을 탐구하여 작품의 넓은 배경과 스토리텔링을 구현합니다." },
+          { name: "심리학", emoji: "💭", reason: "시각 전달 대상인 대중의 심리와 감정을 파악하여 더 매력적인 디자인과 예술을 만듭니다." },
+          { name: "정보", emoji: "💻", reason: "디지털 미디어아트, CG, UI/UX 디자인 등 현대 테크놀로지 연계 창작에 큰 도움이 됩니다." },
+          { name: "문학", emoji: "📖", reason: "글을 통해 인상적인 콘셉트를 기획하고 창의적인 서사 구조를 시각화하는 기반이 됩니다." }
+        ]
+      },
+      humanities: {
+        title: "📚 인문·언어 계열 추천 과목",
+        badType: "🔌 전자·제어공학 전공",
+        badDesc: "텍스트 해석과 인간 탐구가 중심인 인문학은 회로 구성과 물리 법칙을 다루는 공학 계열과 학습 방식에서 차이가 큽니다.",
+        subjects: [
+          { name: "동아시아사 / 세계사", emoji: "📜", reason: "인류 역사와 문화적 맥락을 깊이 이해함으로써 풍부한 문학적·언어적 인식을 길러줍니다." },
+          { name: "제2외국어 (중국어/일본어/스페인어 등)", emoji: "🗣️", reason: "새로운 언어 수득을 통해 글로벌 문화에 접근하고 언어학적 지평을 넓힐 수 있습니다." },
+          { name: "윤리와 사상", emoji: "🏛️", reason: "동서양의 깊이 있는 사상적 흐름을 공부하며 비판적 사고력과 논리적 표현력을 키웁니다." },
+          { name: "화작 (화술과 작문)", emoji: "✍️", reason: "생각을 명확하게 표현하고 효과적으로 글을 쓰는 인문학적 기본 소양을 완성합니다." },
+          { name: "사회·문화", emoji: "🔍", reason: "인간 사회의 구조와 다양한 문화 현상을 다각도에서 바라보는 시각을 선사합니다." }
+        ]
+      },
+      education: {
+        title: "🏫 교육·사범 계열 추천 과목",
+        badType: "🎰 단기 고위험 투자학",
+        badDesc: "장기적인 성장에 대한 기다림과 교육적 가치를 중시하므로, 즉각적인 단기 이윤에 집중하는 분야와는 추구하는 방향이 다릅니다.",
+        subjects: [
+          { name: "교육학", emoji: "🧑‍🏫", reason: "교육의 역사, 교수학습 방법, 학습자 이해 등 교직 진로에 직접적인 기초 지식을 제공합니다." },
+          { name: "심리학", emoji: "🧸", reason: "청소년 및 학생들의 발달 단계별 마음과 행동을 이해하는 교육심리 접근에 핵심입니다." },
+          { name: "생활과 윤리", emoji: "🕊️", reason: "올바른 교사로서 가질 가치관과 윤리 의식을 확립하고 사회적 도덕성을 가르칩니다." },
+          { name: "사회·문화", emoji: "👥", reason: "다문화 사회 및 학생들의 다양한 사회적 배경을 다양성의 관점에서 이해하도록 돕습니다." },
+          { name: "희망 전공 관련 교과", emoji: "📖", reason: "국어·수학·과학 등 자신이 가르치고자 하는 세부 교과목의 심화 과정을 선택해 이수합니다." }
+        ]
+      }
+    };
+
+    // 결과 보여주기 함수
+    function showResult(careerKey) {
+      const selectedData = data[careerKey];
+
+      // 제목 및 안 맞는 유형 세팅
+      document.getElementById('result-title').innerText = selectedData.title;
+      document.getElementById('bad-type-title').innerText = `⚠️ 상대적으로 맞지 않는 유형: ${selectedData.badType}`;
+      document.getElementById('bad-type-desc').innerText = selectedData.badDesc;
+
+      // 추천 과목 카드 생성
+      const container = document.getElementById('subject-container');
+      container.innerHTML = ''; // 기존 내용 삭제
+
+      selectedData.subjects.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'subject-card';
+        card.innerHTML = `
+          <div class="subject-emoji">${item.emoji}</div>
+          <div class="subject-info">
+            <h3>${item.name}</h3>
+            <p>${item.reason}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // 화면 전환
+      document.getElementById('selection-screen').style.display = 'none';
+      document.getElementById('result-screen').style.display = 'block';
+    }
+
+    // 다시 고르기 함수
+    function resetSelection() {
+      document.getElementById('selection-screen').style.display = 'block';
+      document.getElementById('result-screen').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
